@@ -4,10 +4,12 @@ set -eu
 sbx-wrapper() {
     local RULESET="$HOME/.config/opencode/AGENTS.md"
     local AGENT="opencode"
-    local cwd="$(tr -cd '[:alnum:]' <<<${PWD##*/})"
+    local base="$(tr -cd '[:alnum:]' <<<${PWD##*/})"
+    local hash="$(printf '%s' "$PWD" | sha1sum | cut -c1-6)"
+    local cwd="$base-$hash"
 
     if ! sbx ls -q | grep -Fxq -- "$cwd"; then
-        if ! sbx create --pull missing --name "$cwd" "$AGENT" "$PWD"; then
+        if ! sbx create --pull missing --name "$cwd" "$AGENT" "$PWD" >&2; then
             return 1
         fi
 
